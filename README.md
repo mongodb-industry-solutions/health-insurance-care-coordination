@@ -255,7 +255,8 @@ To repeat the demo, call `POST /reset-demo` (reset everything) or `POST /members
 * **Frontend:** `cd frontend && npm run dev`
 * **Agents:** from an agent folder, run `agentengine build` and `agentengine deploy` after changing it.
 
-Keep the backend and frontend running in separate terminals.
+
+- Important: Keep the backend and frontend running in separate terminals to ensure the application functions correctly.
 
 ## Run with Docker
 
