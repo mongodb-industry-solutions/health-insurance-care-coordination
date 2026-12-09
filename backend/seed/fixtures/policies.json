@@ -8,8 +8,8 @@
     "isLatestVersion": true,
     "effectivePeriod": {
       "effectiveDate": "2025-11-25",
-      "expiryDate": "2026-11-25",
-      "renewalDate": "2026-10-26"
+      "expiryDate": "2027-12-31",
+      "renewalDate": "2027-12-01"
     },
     "originalEffectiveDate": "2025-11-25",
     "parties": [
@@ -59,8 +59,8 @@
     "isLatestVersion": true,
     "effectivePeriod": {
       "effectiveDate": "2025-10-26",
-      "expiryDate": "2026-10-26",
-      "renewalDate": "2026-09-26"
+      "expiryDate": "2027-12-31",
+      "renewalDate": "2027-12-01"
     },
     "originalEffectiveDate": "2025-10-26",
     "parties": [
