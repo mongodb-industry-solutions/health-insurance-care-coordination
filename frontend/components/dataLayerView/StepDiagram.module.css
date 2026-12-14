@@ -1,0 +1,235 @@
+/* The diagram is a grid of 300px columns and 166px gaps (1232px). It scrolls sideways in its
+   card on narrow screens, so the arrows never have to be re-measured. */
+
+.scroll {
+  overflow-x: auto;
+}
+
+.diagram {
+  --green-dark2: #00684a;
+  --green-light3: #e3fcf7;
+  --gray-base: #889397;
+  --gray-light1: #c1c7c6;
+  --gray-light2: #e8edeb;
+  --gray-dark1: #5c6c75;
+  --gray-dark2: #3d4f58;
+
+  display: grid;
+  /* The gaps give a little when the card is narrower than 1232px; below 1140px it scrolls. */
+  grid-template-columns: 300px minmax(120px, 166px) 300px minmax(120px, 166px) 300px;
+  grid-template-rows: 64px 56px auto;
+  width: 100%;
+  min-width: 1140px;
+  max-width: 1232px;
+}
+
+/* Blocks */
+.block {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  border: 1px solid var(--gray-light1);
+  border-radius: 8px;
+  background: #ffffff;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.blockOn {
+  border: 2px solid var(--green-dark2);
+  background: var(--green-light3);
+}
+
+.blockTitle {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.blockSub {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--gray-dark1);
+}
+
+.mono {
+  font-family: var(--font-code), "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+}
+
+.insAgent {
+  grid-column: 1;
+  grid-row: 1;
+}
+.audit {
+  grid-column: 3;
+  grid-row: 1;
+}
+.careAgent {
+  grid-column: 5;
+  grid-row: 1;
+}
+
+/* Arrows */
+.arrow {
+  position: relative;
+}
+
+.arrowSvg {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke-linejoin: round;
+  transition: stroke 150ms ease;
+}
+
+.arrowLabel {
+  position: absolute;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--gray-dark1);
+}
+
+.arrowLabelOn {
+  font-weight: 600;
+  color: var(--green-dark2);
+}
+
+.arrowHorizontal {
+  height: 64px;
+}
+.arrowHorizontal .arrowSvg {
+  left: 0;
+  top: 28px;
+}
+.arrowHorizontal .arrowLabel {
+  top: 4px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+
+.arrowVertical {
+  height: 56px;
+}
+.arrowVertical .arrowSvg {
+  left: 146px;
+  top: 0;
+}
+.arrowVertical .arrowLabel {
+  top: 20px;
+  left: 162px;
+  width: 130px;
+}
+
+.arrowInsAudit {
+  grid-column: 2;
+  grid-row: 1;
+}
+.arrowAuditCare {
+  grid-column: 4;
+  grid-row: 1;
+}
+.arrowInsDb {
+  grid-column: 1;
+  grid-row: 2;
+}
+.arrowCareDb {
+  grid-column: 5;
+  grid-row: 2;
+}
+
+/* Databases */
+.db {
+  box-sizing: border-box;
+  align-self: start;
+  padding-bottom: 12px;
+  border: 1px solid var(--gray-light1);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.insDb {
+  grid-column: 1;
+  grid-row: 3;
+}
+.careDb {
+  grid-column: 5;
+  grid-row: 3;
+}
+
+.dbHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--gray-dark1);
+}
+
+.dbHeader b {
+  font-size: 13px;
+  font-weight: 600;
+  color: #001e2b;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  padding: 0 15px;
+  font-size: 12px;
+  line-height: 24px;
+  transition: background-color 150ms ease;
+}
+
+.rowOn {
+  background: var(--green-light3);
+}
+
+.rowName {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-code), "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+  color: var(--gray-dark2);
+}
+
+.rowOn .rowName {
+  font-weight: 600;
+  color: var(--green-dark2);
+}
+
+.rowMemory {
+  color: var(--gray-dark1);
+}
+
+.swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 2px;
+}
+
+.auditNote {
+  grid-column: 3;
+  grid-row: 3;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  color: var(--gray-dark1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block,
+  .row,
+  .arrowSvg {
+    transition: none;
+  }
+}

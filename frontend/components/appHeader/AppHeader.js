@@ -25,8 +25,12 @@ function MongoLeaf() {
  * Top bar of the main app: brand on the left, session actions on the right.
  *
  * @param {() => void} props.onLogOut
+ * @param {"dashboard" | "data"} [props.view]  Which surface is showing.
+ * @param {() => void} [props.onToggleView]  Swaps between the dashboard and the data layer.
  */
-export default function AppHeader({ onLogOut }) {
+export default function AppHeader({ onLogOut, view = "dashboard", onToggleView }) {
+  const showingData = view === "data";
+
   return (
     <header className={styles.header}>
       <div className={styles.brand}>
@@ -35,6 +39,20 @@ export default function AppHeader({ onLogOut }) {
       </div>
 
       <div className={styles.actions}>
+        {onToggleView && (
+          <button
+            type="button"
+            className={styles.action}
+            onClick={onToggleView}
+            aria-pressed={showingData}
+          >
+            <span className={`${styles.actionIcon} ${showingData ? styles.actionIconFilled : ""}`}>
+              <Icon glyph={showingData ? "Dashboard" : "Database"} size={20} />
+            </span>
+            <span className={styles.actionLabel}>{showingData ? "Dashboard" : "Data layer"}</span>
+          </button>
+        )}
+
         <button type="button" className={styles.action} onClick={onLogOut}>
           <span className={`${styles.actionIcon} ${styles.actionIconFilled}`}>
             <Icon glyph="ArrowRight" size={20} />

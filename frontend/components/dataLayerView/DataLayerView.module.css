@@ -1,0 +1,867 @@
+/* Behind the scenes. LeafyGreen palette values, flat surfaces: no gradients, shadows or glow. */
+
+.view {
+  --green-dark3: #023430;
+  --green-dark2: #00684a;
+  --green-light2: #c0fae6;
+  --green-light3: #e3fcf7;
+  --gray-base: #889397;
+  --gray-light1: #c1c7c6;
+  --gray-light2: #e8edeb;
+  --gray-light3: #f9fbfa;
+  --gray-dark1: #5c6c75;
+  --gray-dark2: #3d4f58;
+  --ink: #001e2b;
+
+  --code: var(--font-code), "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+
+  background: var(--gray-light3);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  min-height: calc(100vh - 90px);
+}
+
+.view[hidden] {
+  display: none;
+}
+
+.page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.view button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.view button:focus-visible {
+  outline: 3px solid #9dd0e7;
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--code);
+}
+
+.muted {
+  color: var(--gray-dark1);
+  font-weight: 400;
+}
+
+/* ---- Title row and page tabs ------------------------------------------------------ */
+
+.titleRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.titleText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 48px;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--gray-dark1);
+}
+
+.modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--gray-light1);
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.mode {
+  height: 36px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gray-dark2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.modeOn {
+  background: var(--green-dark2);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tabBar {
+  display: flex;
+  gap: 32px;
+  border-bottom: 1px solid var(--gray-light2);
+}
+
+.pageTab {
+  box-sizing: border-box;
+  height: 44px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--gray-dark1);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.pageTabOn {
+  border-bottom-color: var(--green-dark2);
+  color: var(--green-dark2);
+  font-weight: 600;
+}
+
+/* ---- Cards ------------------------------------------------------------------------ */
+
+.card {
+  background: #ffffff;
+  border: 1px solid var(--gray-light2);
+  border-radius: 12px;
+}
+
+.stepCard {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 24px;
+}
+
+.detailCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 48px;
+  padding: 32px;
+}
+
+/* ---- Step bar --------------------------------------------------------------------- */
+
+.stepBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.stepName {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 200px;
+}
+
+.overline {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-dark1);
+}
+
+.stepTitle {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.circles {
+  position: relative;
+  flex: 1 1 360px;
+  max-width: 520px;
+}
+
+.track,
+.trackDone {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  height: 2px;
+}
+
+.track {
+  right: 14px;
+  background: var(--gray-light2);
+}
+
+.trackDone {
+  background: var(--green-dark2);
+  transition: width 400ms ease;
+}
+
+/* Progress toward the next step while Play is running. */
+.trackNext {
+  position: absolute;
+  top: 13px;
+  height: 2px;
+  background: var(--green-dark2);
+  opacity: 0.45;
+  transform-origin: left center;
+  animation: trackFill linear forwards;
+}
+
+@keyframes trackFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The step's text and documents blur out, then in, when the step changes. */
+.swapIn {
+  animation: blurIn 260ms ease-out both;
+}
+
+.swapOut {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(4px);
+  transition: opacity 260ms ease-in, filter 260ms ease-in, transform 260ms ease-in;
+}
+
+@keyframes blurIn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.circleRow {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.circle {
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--gray-base);
+  background: #ffffff;
+  color: var(--gray-dark1);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.circleDone {
+  border-color: var(--green-dark2);
+  color: var(--green-dark2);
+  font-weight: 600;
+}
+
+.circleActive {
+  border-color: var(--green-dark2);
+  background: var(--green-dark2);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 0 0 4px var(--green-light2);
+}
+
+.circle:disabled {
+  cursor: default;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.button {
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--gray-base);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.buttonPrimary {
+  padding: 0 24px;
+  border-color: var(--green-dark2);
+  background: var(--green-dark2);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.liveStatus {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--gray-light2);
+  color: var(--gray-dark2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.liveStatus[data-state="running"] {
+  background: var(--green-light3);
+  color: var(--green-dark2);
+}
+
+.liveStatus[data-state="error"] {
+  background: #fde3e1;
+  color: #8f1a14;
+}
+
+/* ---- Legend ----------------------------------------------------------------------- */
+
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gray-dark2);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 2px;
+}
+
+.legendItem .swatch {
+  margin-right: 0;
+}
+
+/* ---- Detail card ------------------------------------------------------------------ */
+
+.detailText {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.detailTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 40px;
+}
+
+.paragraph {
+  margin: 0;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--gray-dark2);
+}
+
+.memoryWritten {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memoryItem {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.memoryItem .mono {
+  margin-right: 12px;
+}
+
+.operation {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #ffffff;
+  font: 12px/20px var(--code);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ---- Document panel --------------------------------------------------------------- */
+
+.documentPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.documentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.documentName {
+  font: 600 14px var(--code);
+}
+
+.documentName .muted {
+  font-family: var(--font-sans);
+}
+
+.toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--gray-light1);
+  border-radius: 6px;
+}
+
+.toggleButton {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--gray-dark1);
+  font-size: 13px;
+}
+
+.toggleOn {
+  background: var(--green-light3);
+  color: var(--green-dark2);
+  font-weight: 600;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.docTab {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--gray-light1);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--gray-dark1);
+  font: 600 12px var(--code);
+}
+
+.docTabOn {
+  border-color: var(--green-dark2);
+  background: var(--green-light3);
+  color: var(--green-dark2);
+}
+
+.panelNote {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--gray-light1);
+  border-radius: 8px;
+  background: var(--gray-light3);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--gray-dark1);
+}
+
+.caption {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--gray-dark1);
+}
+
+.memoryTag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  font-weight: 600;
+  color: var(--gray-dark2);
+}
+
+/* ---- JSON ------------------------------------------------------------------------- */
+
+.json {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 0;
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--gray-light2);
+  border-radius: 8px;
+  background: var(--gray-light3);
+  font: 12px/22px var(--code);
+}
+
+.jsonLarge {
+  max-height: none;
+  overflow: visible;
+  padding: 16px 0;
+  font-size: 15px;
+  line-height: 26px;
+}
+
+/* In the dialog, long values wrap inside the grey box instead of running past it. */
+.jsonLarge .jsonLine {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.jsonLarge .jsonLine > span:last-child {
+  min-width: 0;
+}
+
+/* The small document on a memory card: blurs on hover or focus and invites a click. */
+.preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.preview .json {
+  max-height: 320px;
+  overflow: hidden;
+  transition: filter 200ms ease;
+}
+
+.previewHint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--green-dark2);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.preview:hover .json,
+.preview:focus-visible .json {
+  filter: blur(4px);
+}
+
+.preview:hover .previewHint,
+.preview:focus-visible .previewHint {
+  opacity: 1;
+}
+
+.preview:focus-visible {
+  outline: 2px solid var(--green-dark2);
+  outline-offset: 2px;
+}
+
+/* ---- Full-document dialog ---------------------------------------------------------- */
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgba(0, 30, 43, 0.55);
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  max-height: 100%;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid var(--gray-light2);
+}
+
+.modalTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.modalMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.modalTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 400;
+}
+
+.modalText {
+  margin: 0;
+  max-width: 680px;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--gray-dark2);
+}
+
+.closeButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #b1362e;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: #8f2a24;
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid #b1362e;
+  outline-offset: 2px;
+}
+
+.modalBody {
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+}
+
+.jsonLine {
+  display: flex;
+  min-width: max-content;
+  padding: 0 12px 0 0;
+  white-space: pre;
+  transition: background-color 150ms ease;
+}
+
+.jsonLine > span:last-child {
+  padding-left: 16px;
+}
+
+.jsonMarked {
+  background: var(--green-light2);
+}
+
+.gutter {
+  flex: none;
+  width: 28px;
+  text-align: center;
+  color: var(--green-dark2);
+  font-weight: 600;
+}
+
+.jsonKey {
+  color: #083c90;
+}
+.jsonString {
+  color: #1c6b3a;
+}
+.jsonNumber {
+  color: #944f01;
+}
+.jsonLiteral {
+  color: #5e0c9e;
+}
+.jsonPunct {
+  color: var(--gray-dark1);
+}
+
+/* ---- Memory tab ------------------------------------------------------------------- */
+
+.memorySection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.memoryIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 760px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 40px;
+}
+
+.sectionSub {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--gray-dark2);
+}
+
+.memoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.memoryCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid var(--gray-light2);
+  border-radius: 12px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.memoryHeading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 36px;
+}
+
+.memoryBody {
+  margin: 0;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--gray-dark2);
+}
+
+.collections {
+  margin: 0;
+  font: 12px/20px var(--code);
+  color: var(--gray-dark1);
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  min-width: 0;
+}
+
+/* ---- Responsive and motion -------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .detailCard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trackDone,
+  .jsonLine,
+  .preview .json,
+  .previewHint,
+  .swapOut {
+    transition: none;
+  }
+
+  .swapIn,
+  .trackNext {
+    animation: none;
+  }
+}

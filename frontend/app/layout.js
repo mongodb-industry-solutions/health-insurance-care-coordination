@@ -1,4 +1,4 @@
-import { Inter, PT_Serif } from "next/font/google";
+import { Inter, PT_Serif, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -16,6 +16,14 @@ const inter = Inter({
   display: "swap",
 });
 
+// Identifiers and JSON on the "Behind the scenes" page.
+const sourceCodePro = Source_Code_Pro({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-code",
+  display: "swap",
+});
+
 export const metadata = {
   title: "Leafy Health Insurance Platform",
   description:
@@ -24,7 +32,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${ptSerif.variable} ${inter.variable}`}>
+    <html lang="en" className={`${ptSerif.variable} ${inter.variable} ${sourceCodePro.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import AppHeader from "@/components/appHeader/AppHeader";
 import Chatbot from "@/components/chatbot/Chatbot";
+import DataLayerView from "@/components/dataLayerView/DataLayerView";
 import DetailPanel from "@/components/detailPanel/DetailPanel";
 import OtherTools from "@/components/otherTools/OtherTools";
 import PatientIdentityCard from "@/components/patientIdentityCard/PatientIdentityCard";
@@ -30,6 +31,9 @@ export default function MemberDashboard({ profile, onLogOut }) {
     useMemberDashboard(profile.memberId);
 
   const [openTool, setOpenTool] = useState(null);
+  // "dashboard" | "data" — the data layer is the same case seen from behind. Both stay
+  // mounted, so a run keeps feeding the diagram while the dashboard is out of sight.
+  const [view, setView] = useState("dashboard");
   // "hidden" | "open" | "docked" — the process is never modal to the run itself.
   const [processState, setProcessState] = useState("hidden");
   // Held rather than looked up: the action is resolved by the time the run ends.
@@ -45,12 +49,23 @@ export default function MemberDashboard({ profile, onLogOut }) {
     startProcess(actionId);
   };
 
+  const handleToggleView = () => {
+    const next = view === "data" ? "dashboard" : "data";
+    setView(next);
+    // The overlay is modal over the dashboard; it would hide the diagram it sits on.
+    if (next === "data" && processState === "open") setProcessState("docked");
+  };
+
   const processTitle = processAction?.label ?? "Prior Authorization";
 
   return (
     <>
-      <AppHeader onLogOut={onLogOut} />
+      <AppHeader onLogOut={onLogOut} view={view} onToggleView={handleToggleView} />
 
+      <DataLayerView run={run} visible={view === "data"} memberId={profile.memberId} />
+
+
+      <div hidden={view === "data"}>
       {error && (
         <p className={styles.notice}>
           Could not reach the backend ({error.message}). Showing what is
@@ -77,6 +92,7 @@ export default function MemberDashboard({ profile, onLogOut }) {
           </div>
         </div>
       )}
+      </div>
 
       <ToolDrawer
         tool={openTool}

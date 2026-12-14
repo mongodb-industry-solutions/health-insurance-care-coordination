@@ -10,13 +10,15 @@ from shared.aae_client import AgentEngineConfigurationError
 
 # Routers, grouped by which database they touch.
 #   insurance/   members' insurance record, policies, plans, claims   (insurance database)
-#   views/       composed reads: the combined member, traces with their step text (both)
+#   views/       composed reads: the combined member, traces with their step text, raw
+#                documents for the "Behind the scenes" page                       (both)
 #   workflow/    start / progress / medical-director decision                       (both)
 #   admin/       seed and reset                                                     (both)
 from insurance.policies.routes import router as policies_router
 from insurance.claims.routes import router as claims_router
 from insurance.plans.routes import router as plans_router
 from views.routes import members_router, audit_router
+from views.documents import documents_router
 from admin.routes import router as admin_router
 from workflow.routes import router as workflow_router
 from chat.routes import router as chat_router
@@ -84,6 +86,7 @@ app.include_router(plans_router)
 # always read; `/api/audit/...` returns traces with their step text.
 app.include_router(members_router)
 app.include_router(audit_router)
+app.include_router(documents_router)
 app.include_router(admin_router)
 # Same admin handlers again under `/api/admin`. The root mount stays for curl and
 # the seed CLI, but the browser can only reach the backend through the frontend's
